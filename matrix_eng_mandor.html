@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0e27">
+    <meta name="description" content="Matrix - نظام الجدولة الذكي من تطوير Eng. Mandor">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Matrix">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%230a0e27' width='192' height='192'/><text x='96' y='120' font-size='140' font-weight='900' font-family='Arial' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>">
+    <link rel="icon" type="image/png" sizes="512x512" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%230a0e27' width='512' height='512'/><text x='256' y='380' font-size='380' font-weight='900' font-family='Arial' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%230a0e27' width='180' height='180' rx='40'/><text x='90' y='140' font-size='120' font-weight='900' font-family='Arial' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>">
+    
+    <title>Matrix | Eng. Mandor - نظام الجدولة الذكي</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00FF41;
+            --neon-blue: #00D9FF;
+            --neon-purple: #9D00FF;
+            --neon-pink: #FF006E;
+            --dark-bg: #0a0e27;
+            --card-bg: #1a1f3a;
+            --border: #2a4a6a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f1429 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 65, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 217, 255, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== SPLASH SCREEN ===== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: splashOut 0.8s ease-in-out 3s forwards;
+        }
+
+        @keyframes splashOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(1.1);
+                pointer-events: none;
+            }
+        }
+
+        .splash-content {
+            text-align: center;
+            animation: splashIn 1s ease-out;
+        }
+
+        @keyframes splashIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .splash-logo {
+            font-size: 120px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+            animation: glitch 2s ease-in-out infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { text-shadow: 0 0 30px rgba(0, 255, 65, 0.5); }
+            50% { text-shadow: 0 0 50px rgba(0, 217, 255, 0.8), 3px 3px 0 var(--neon-pink); }
+        }
+
+        .splash-title {
+            font-size: 28px;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .splash-subtitle {
+            font-size: 14px;
+            color: var(--neon-blue);
+            max-width: 400px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .splash-developer {
+            font-size: 12px;
+            color: var(--neon-pink);
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1s forwards;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 3px;
+            background: rgba(0, 255, 65, 0.2);
+            border-radius: 10px;
+            margin-top: 40px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.5s forwards;
+        }
+
+        .loading-bar::after {
+            content: '';
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            border-radius: 10px;
+            animation: loading 2s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0%, 100% { width: 0; }
+            50% { width: 100%; }
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border: 2px solid var(--neon-green);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1), inset 0 0 20px rgba(0, 255, 65, 0.02);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--neon-green) 0%, transparent 70%);
+            opacity: 0.05;
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 0.05; }
+            50% { transform: scale(1.2); opacity: 0.1; }
+        }
+
+        .header-left {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-title {
+            font-size: 48px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            letter-spacing: 3px;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .header-stat {
+            text-align: center;
+            border: 2px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 15px 25px;
+            background: rgba(0, 217, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        .header-stat:hover {
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .header-stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-green);
+            display: block;
+        }
+
+        .header-stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .engineer-name {
+            position: absolute;
+            top: 15px;
+            left: 30px;
+            font-size: 12px;
+            color: var(--neon-pink);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--border);
+            background: rgba(26, 31, 58, 0.5);
+            padding: 15px;
+            border-radius: 12px;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            border: 2px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.3s;
+            border-radius: 8px;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 255, 65, 0.1);
+            transition: left 0.3s;
+        }
+
+        .nav-btn:hover {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+        }
+
+        .nav-btn:hover::before {
+            left: 0;
+        }
+
+        .nav-btn.active {
+            color: var(--dark-bg);
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== CARDS GRID ===== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--neon-green) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--neon-green);
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.2), inset 0 0 30px rgba(0, 255, 65, 0.02);
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--neon-green);
+            font-family: 'Orbitron', monospace;
+            flex: 1;
+            text-transform: uppercase;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--neon-blue);
+            background: rgba(0, 217, 255, 0.1);
+            color: var(--neon-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 217, 255, 0.2);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-icon.delete {
+            border-color: var(--neon-pink);
+            background: rgba(255, 0, 110, 0.1);
+            color: var(--neon-pink);
+        }
+
+        .btn-icon.delete:hover {
+            background: rgba(255, 0, 110, 0.2);
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+            margin-top: 15px;
+        }
+
+        /* ===== INPUTS & BUTTONS ===== */
+        input, textarea, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        button:hover::before {
+            left: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-green), #00CC33);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        /* ===== MODALS ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #1f2a4a 100%);
+            border: 2px solid var(--neon-green);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.3), inset 0 0 20px rgba(0, 255, 65, 0.05);
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        /* ===== SCHEDULE ===== */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .day-card {
+            background: rgba(26, 31, 58, 0.5);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .day-card.active {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .day-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .hour-input {
+            margin-bottom: 10px;
+        }
+
+        /* ===== LEADERBOARD ===== */
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+
+        .leaderboard-table th {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 15px;
+            text-align: right;
+            border-bottom: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .leaderboard-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.02) 0%, rgba(0, 217, 255, 0.02) 100%);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+            color: var(--dark-bg);
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-right {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-title {
+                font-size: 32px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                justify-content: flex-start;
+                overflow-x: auto;
+            }
+
+            .modal-content {
+                max-width: 95%;
+            }
+        }
+
+        /* ===== NOTIFICATIONS ===== */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--neon-green), #00CC33);
+            color: var(--dark-bg);
+            padding: 18px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            z-index: 2000;
+            animation: slideUp 0.5s ease, slideDown 0.5s ease 4.5s forwards;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.5);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(100px);
+            }
+        }
+
+        /* ===== UTILITY ===== */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        .mb-30 {
+            margin-bottom: 30px;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- SPLASH SCREEN -->
+    <div class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">⬢</div>
+            <div class="splash-title">MATRIX</div>
+            <div class="splash-subtitle">مصفوفة الإنجاز: صمّم محرك نجاحك، وبرمج شغفك، وابتكر مستقبلك سطرًا بسطر.</div>
+            <div class="splash-developer">ENG. MANDOR EDITION</div>
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="engineer-name">👨‍💻 Eng. Mandor</div>
+            <div class="header-left">
+                <div class="header-title">MATRIX</div>
+                <div class="header-subtitle">نظام الجدولة الذكي</div>
+            </div>
+            <div class="header-right">
+                <div class="header-stat">
+                    <span class="header-stat-value" id="coinsDisplay">0</span>
+                    <span class="header-stat-label">Matrix Coins</span>
+                </div>
+                <div class="header-stat">
+                    <span class="header-stat-value" id="xpDisplay">0</span>
+                    <span class="header-stat-label">XP Points</span>
+                </div>
+                <div class="header-stat">
+                    <span class="header-stat-value" id="rankDisplay">Trainee</span>
+                    <span class="header-stat-label">الرتبة</span>
+                </div>
+                <button id="installBtn" class="btn-icon" style="display: none; border-color: var(--neon-green); background: rgba(0, 255, 65, 0.1); color: var(--neon-green);" onclick="installPWA()" title="تثبيت التطبيق">
+                    📥
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+            <button class="nav-btn" onclick="switchTab('subjects')">📚 المواد</button>
+            <button class="nav-btn" onclick="switchTab('schedule')">📅 الجدول الذكي</button>
+            <button class="nav-btn" onclick="switchTab('project')">🤖 المشروع</button>
+            <button class="nav-btn" onclick="switchTab('leaderboard')">🏆 المتصدرون</button>
+            <button class="nav-btn" onclick="switchTab('sync')">🔗 المشاركة</button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content active">
+            <h2 style="color: var(--neon-green); font-size: 28px; margin-bottom: 30px; text-transform: uppercase; font-family: 'Orbitron', monospace;">📊 لوحة التحكم الرئيسية</h2>
+            
+            <div class="cards-grid" id="dashboardCards"></div>
+
+            <div style="margin-top: 40px;">
+                <h3 style="color: var(--neon-blue); font-size: 20px; margin-bottom: 20px; text-transform: uppercase;">إحصائيات سريعة</h3>
+                <div style="background: rgba(26, 31, 58, 0.5); border: 2px solid var(--border); border-radius: 16px; padding: 30px;">
+                    <canvas id="statsChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBJECTS TAB -->
+        <div id="subjects" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 style="color: var(--neon-green); font-size: 28px; text-transform: uppercase; font-family: 'Orbitron', monospace;">📚 إدارة المواد</h2>
+                <button class="btn-primary" onclick="openModal('addSubjectModal')">➕ إضافة مادة جديدة</button>
+            </div>
+            <div class="cards-grid" id="subjectsGrid"></div>
+        </div>
+
+        <!-- SCHEDULE TAB -->
+        <div id="schedule" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 style="color: var(--neon-green); font-size: 28px; text-transform: uppercase; font-family: 'Orbitron', monospace;">📅 الجدول الذكي</h2>
+                <button class="btn-primary" onclick="openModal('hoursModal')">⏱️ تحديث الساعات</button>
+            </div>
+            <div class="schedule-grid" id="scheduleGrid"></div>
+            <button class="btn-primary" style="width: 100%; margin-top: 20px;" onclick="applySmartSchedule()">🤖 تطبيق الجدولة الذكية</button>
+        </div>
+
+        <!-- PROJECT TAB -->
+        <div id="project" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 style="color: var(--neon-green); font-size: 28px; text-transform: uppercase; font-family: 'Orbitron', monospace;">🤖 المشروع</h2>
+                <button class="btn-primary" onclick="openModal('addChapterModal')">➕ إضافة فصل جديد</button>
+            </div>
+            <div class="cards-grid" id="projectGrid"></div>
+        </div>
+
+        <!-- LEADERBOARD TAB -->
+        <div id="leaderboard" class="tab-content">
+            <h2 style="color: var(--neon-green); font-size: 28px; margin-bottom: 30px; text-transform: uppercase; font-family: 'Orbitron', monospace;">🏆 لوحة المتصدرين</h2>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">الترتيب</th>
+                        <th>الاسم</th>
+                        <th>XP</th>
+                        <th>Coins</th>
+                        <th>الرتبة</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+            </table>
+        </div>
+
+        <!-- SYNC TAB -->
+        <div id="sync" class="tab-content">
+            <h2 style="color: var(--neon-green); font-size: 28px; margin-bottom: 30px; text-transform: uppercase; font-family: 'Orbitron', monospace;">🔗 مشاركة التقدم</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+                <div class="card">
+                    <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 15px; text-transform: uppercase;">📤 تصدير الكود الخاص بي</div>
+                    <div style="background: rgba(0, 255, 65, 0.1); border: 1px solid var(--neon-green); border-radius: 8px; padding: 15px; margin-bottom: 15px; min-height: 80px; word-break: break-all; color: var(--text-secondary); font-size: 12px;" id="exportCode">اضغط لإنشاء الكود...</div>
+                    <button class="btn-primary" style="width: 100%;" onclick="generateExportCode()">إنشاء كود</button>
+                    <button class="btn-secondary" style="width: 100%; margin-top: 10px;" onclick="copyToClipboard()">📋 نسخ الكود</button>
+                </div>
+
+                <div class="card">
+                    <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 15px; text-transform: uppercase;">📥 استيراد كود صديق</div>
+                    <input type="text" id="friendCode" placeholder="أدخل الكود هنا..." style="margin-bottom: 15px;">
+                    <button class="btn-primary" style="width: 100%;" onclick="importFriendCode()">استيراد</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h3 style="color: var(--neon-blue); margin-bottom: 20px; text-transform: uppercase;">أصدقائي</h3>
+                <div id="friendsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Subject Modal -->
+    <div id="addSubjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">➕ إضافة مادة جديدة</div>
+            <div class="form-group">
+                <label>اسم المادة</label>
+                <input type="text" id="subjectName" placeholder="مثال: الرياضيات">
+            </div>
+            <div class="form-group">
+                <label>الدرجات الإجمالية</label>
+                <input type="number" id="subjectTotal" value="150" min="0">
+            </div>
+            <div class="form-group">
+                <label>درجات الهدف</label>
+                <input type="number" id="subjectTarget" value="127.5" min="0">
+            </div>
+            <div class="form-group">
+                <label>مستوى الصعوبة (1-10)</label>
+                <input type="number" id="subjectDifficulty" value="5" min="1" max="10">
+            </div>
+            <div class="form-group">
+                <label>موعد الامتحان</label>
+                <input type="date" id="subjectExamDate">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="addSubject()">إضافة</button>
+                <button class="btn-secondary" onclick="closeModal('addSubjectModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Chapter Modal -->
+    <div id="addChapterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">➕ إضافة فصل جديد</div>
+            <div class="form-group">
+                <label>اسم الفصل</label>
+                <input type="text" id="chapterName" placeholder="مثال: الفصل الأول">
+            </div>
+            <div class="form-group">
+                <label>الوصف</label>
+                <textarea id="chapterDesc" placeholder="وصف الفصل..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>عدد الساعات المتوقعة</label>
+                <input type="number" id="chapterHours" value="10" min="1">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="addChapter()">إضافة</button>
+                <button class="btn-secondary" onclick="closeModal('addChapterModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hours Modal -->
+    <div id="hoursModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">⏱️ تحديد ساعات الفراغ</div>
+            <div id="hoursForm"></div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="saveHours()">حفظ</button>
+                <button class="btn-secondary" onclick="closeModal('hoursModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== APP STATE =====
+        const appState = {
+            subjects: [],
+            chapters: [],
+            weeklyHours: {
+                'السبت': 4,
+                'الأحد': 4,
+                'الإثنين': 4,
+                'الثلاثاء': 4,
+                'الأربعاء': 4,
+                'الخميس': 4,
+                'الجمعة': 2
+            },
+            coins: 0,
+            xp: 0,
+            rank: 'Trainee',
+            friends: []
+        };
+
+        const ranks = [
+            { name: 'Trainee', minXP: 0 },
+            { name: 'Developer', minXP: 100 },
+            { name: 'Engineer', minXP: 300 },
+            { name: 'Senior Engineer', minXP: 700 },
+            { name: 'Matrix Architect', minXP: 1500 }
+        ];
+
+        // ===== INITIALIZATION =====
+        function init() {
+            loadData();
+            renderDashboard();
+            renderSubjects();
+            renderSchedule();
+            renderProject();
+            renderLeaderboard();
+            renderSync();
+            updateHeader();
+        }
+
+        // ===== DATA MANAGEMENT =====
+        function saveData() {
+            localStorage.setItem('matrixAppState', JSON.stringify(appState));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('matrixAppState');
+            if (saved) {
+                Object.assign(appState, JSON.parse(saved));
+            }
+        }
+
+        // ===== TAB SWITCHING =====
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ===== SUBJECTS MANAGEMENT =====
+        function addSubject() {
+            const subject = {
+                id: Date.now(),
+                name: document.getElementById('subjectName').value,
+                total: parseFloat(document.getElementById('subjectTotal').value),
+                target: parseFloat(document.getElementById('subjectTarget').value),
+                current: 0,
+                difficulty: parseFloat(document.getElementById('subjectDifficulty').value),
+                examDate: document.getElementById('subjectExamDate').value,
+                tasks: []
+            };
+            
+            if (!subject.name) {
+                showNotification('⚠️ يرجى إدخال اسم المادة');
+                return;
+            }
+
+            appState.subjects.push(subject);
+            saveData();
+            renderSubjects();
+            closeModal('addSubjectModal');
+            showNotification('✅ تمت إضافة المادة بنجاح');
+            clearForm(['subjectName', 'subjectTotal', 'subjectTarget', 'subjectDifficulty', 'subjectExamDate']);
+        }
+
+        function deleteSubject(id) {
+            if (confirm('هل تريد حذف هذه المادة؟')) {
+                appState.subjects = appState.subjects.filter(s => s.id !== id);
+                saveData();
+                renderSubjects();
+                showNotification('✅ تمت إزالة المادة');
+            }
+        }
+
+        function updateSubjectGrade(id, value) {
+            const subject = appState.subjects.find(s => s.id === id);
+            if (subject) {
+                subject.current = parseFloat(value) || 0;
+                saveData();
+                updateHeader();
+            }
+        }
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjectsGrid');
+            if (appState.subjects.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 40px;">لا توجد مواد حتى الآن</div>';
+                return;
+            }
+
+            grid.innerHTML = appState.subjects.map(subject => {
+                const progress = (subject.current / subject.total) * 100;
+                const needed = subject.target - subject.current;
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">${subject.name}</div>
+                            <div class="card-actions">
+                                <button class="btn-icon" onclick="deleteSubject(${subject.id})">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(100, progress)}%"></div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <input type="number" value="${subject.current}" onchange="updateSubjectGrade(${subject.id}, this.value)" min="0" max="${subject.total}" placeholder="الدرجة الحالية">
+                        </div>
+                        <div class="card-meta">
+                            <span>📊 الحالي: ${subject.current} / ${subject.total}</span>
+                            <span>🎯 الهدف: ${subject.target}</span>
+                        </div>
+                        <div class="card-meta" style="color: ${needed <= 0 ? 'var(--neon-green)' : 'var(--neon-pink)'};margin-top: 10px;">
+                            <span>${needed <= 0 ? '✅ تم الهدف!' : `⚠️ متبقي: ${needed.toFixed(1)}`}</span>
+                            <span>⚡ مستوى: ${subject.difficulty}/10</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===== PROJECT MANAGEMENT =====
+        function addChapter() {
+            const chapter = {
+                id: Date.now(),
+                name: document.getElementById('chapterName').value,
+                desc: document.getElementById('chapterDesc').value,
+                hours: parseFloat(document.getElementById('chapterHours').value),
+                progress: 0,
+                tasks: []
+            };
+            
+            if (!chapter.name) {
+                showNotification('⚠️ يرجى إدخال اسم الفصل');
+                return;
+            }
+
+            appState.chapters.push(chapter);
+            saveData();
+            renderProject();
+            closeModal('addChapterModal');
+            showNotification('✅ تمت إضافة الفصل بنجاح');
+            clearForm(['chapterName', 'chapterDesc', 'chapterHours']);
+        }
+
+        function deleteChapter(id) {
+            if (confirm('هل تريد حذف هذا الفصل؟')) {
+                appState.chapters = appState.chapters.filter(c => c.id !== id);
+                saveData();
+                renderProject();
+                showNotification('✅ تمت إزالة الفصل');
+            }
+        }
+
+        function updateChapterProgress(id, value) {
+            const chapter = appState.chapters.find(c => c.id === id);
+            if (chapter) {
+                chapter.progress = Math.min(100, Math.max(0, parseFloat(value) || 0));
+                saveData();
+            }
+        }
+
+        function renderProject() {
+            const grid = document.getElementById('projectGrid');
+            if (appState.chapters.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary); padding: 40px;">لا توجد فصول حتى الآن</div>';
+                return;
+            }
+
+            grid.innerHTML = appState.chapters.map(chapter => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">${chapter.name}</div>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="deleteChapter(${chapter.id})">🗑️</button>
+                        </div>
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 15px;">${chapter.desc}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${chapter.progress}%"></div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <input type="number" value="${chapter.progress}" onchange="updateChapterProgress(${chapter.id}, this.value)" min="0" max="100" placeholder="نسبة الإنجاز %">
+                    </div>
+                    <div class="card-meta">
+                        <span>⏱️ ${chapter.hours} ساعات</span>
+                        <span>✅ ${chapter.progress}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== SCHEDULE MANAGEMENT =====
+        function renderSchedule() {
+            const grid = document.getElementById('scheduleGrid');
+            const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+            
+            grid.innerHTML = days.map(day => `
+                <div class="day-card">
+                    <div class="day-name">${day}</div>
+                    <div style="font-size: 24px; font-weight: 900; color: var(--neon-green); text-align: center; margin: 15px 0;">${appState.weeklyHours[day]}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary); text-align: center;">ساعات متاحة</div>
+                </div>
+            `).join('');
+        }
+
+        function generateHoursForm() {
+            const form = document.getElementById('hoursForm');
+            const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+            
+            form.innerHTML = days.map(day => `
+                <div class="form-group">
+                    <label>${day}</label>
+                    <input type="number" id="hours_${day}" value="${appState.weeklyHours[day]}" min="0" max="24">
+                </div>
+            `).join('');
+        }
+
+        function saveHours() {
+            const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+            days.forEach(day => {
+                appState.weeklyHours[day] = parseFloat(document.getElementById(`hours_${day}`).value) || 0;
+            });
+            saveData();
+            renderSchedule();
+            closeModal('hoursModal');
+            showNotification('✅ تم تحديث الساعات');
+        }
+
+        function applySmartSchedule() {
+            // Smart scheduling logic
+            const totalWeeklyHours = Object.values(appState.weeklyHours).reduce((a, b) => a + b, 0);
+            const totalTasksHours = appState.subjects.reduce((sum, s) => sum + (100 - s.current), 0) / 10;
+            
+            if (totalTasksHours > totalWeeklyHours) {
+                showNotification('⚠️ الساعات المتاحة أقل من المطلوب');
+            } else {
+                showNotification('✅ تم تطبيق الجدول الذكي بنجاح');
+                appState.xp += 50;
+                appState.coins += 20;
+                updateRank();
+                updateHeader();
+                saveData();
+            }
+        }
+
+        // ===== DASHBOARD =====
+        function renderDashboard() {
+            const grid = document.getElementById('dashboardCards');
+            const stats = {
+                'المواد': appState.subjects.length,
+                'الفصول': appState.chapters.length,
+                'نسبة التقدم': Math.round((appState.subjects.reduce((sum, s) => sum + (s.current / s.total), 0) / appState.subjects.length) * 100) || 0 + '%',
+                'المتبقي': appState.subjects.reduce((sum, s) => sum + Math.max(0, s.target - s.current), 0).toFixed(1)
+            };
+
+            grid.innerHTML = Object.entries(stats).map(([key, value]) => `
+                <div class="card text-center" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 36px; color: var(--neon-green); font-weight: 900; margin-bottom: 10px;">${value}</div>
+                    <div style="color: var(--text-secondary); text-transform: uppercase; font-size: 12px;">${key}</div>
+                </div>
+            `).join('');
+        }
+
+        // ===== LEADERBOARD =====
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            const leaders = [
+                { name: 'Eng. Mandor', xp: appState.xp, coins: appState.coins, rank: appState.rank },
+                ...appState.friends.map((f, i) => ({ ...f, rank: f.rank || 'Trainee' }))
+            ].sort((a, b) => b.xp - a.xp);
+
+            tbody.innerHTML = leaders.map((leader, i) => `
+                <tr>
+                    <td><div class="rank-badge">${i + 1}</div></td>
+                    <td>${leader.name}</td>
+                    <td>${leader.xp}</td>
+                    <td>${leader.coins}</td>
+                    <td><span style="color: var(--neon-green);">${leader.rank}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // ===== SYNC & SHARING =====
+        function generateExportCode() {
+            const data = {
+                name: 'Eng. Mandor',
+                xp: appState.xp,
+                coins: appState.coins,
+                rank: appState.rank
+            };
+            const code = btoa(JSON.stringify(data));
+            document.getElementById('exportCode').textContent = code;
+            showNotification('✅ تم إنشاء الكود');
+        }
+
+        function copyToClipboard() {
+            const code = document.getElementById('exportCode').textContent;
+            if (code === 'اضغط لإنشاء الكود...') {
+                showNotification('⚠️ قم بإنشاء الكود أولاً');
+                return;
+            }
+            navigator.clipboard.writeText(code);
+            showNotification('📋 تم نسخ الكود');
+        }
+
+        function importFriendCode() {
+            const code = document.getElementById('friendCode').value;
+            if (!code) {
+                showNotification('⚠️ أدخل كود الصديق');
+                return;
+            }
+
+            try {
+                const data = JSON.parse(atob(code));
+                appState.friends.push(data);
+                saveData();
+                renderLeaderboard();
+                renderSync();
+                document.getElementById('friendCode').value = '';
+                showNotification('✅ تمت إضافة الصديق');
+            } catch (e) {
+                showNotification('❌ كود غير صحيح');
+            }
+        }
+
+        function renderSync() {
+            const list = document.getElementById('friendsList');
+            if (appState.friends.length === 0) {
+                list.innerHTML = '<div style="color: var(--text-secondary); text-align: center; padding: 40px;">لا توجد أصدقاء حتى الآن</div>';
+                return;
+            }
+
+            list.innerHTML = appState.friends.map((friend, i) => `
+                <div class="card" style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div>
+                            <div style="color: var(--neon-green); font-weight: 700; margin-bottom: 5px;">${friend.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">XP: ${friend.xp} | Coins: ${friend.coins}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: var(--neon-blue); font-weight: 700;">${friend.rank}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== UTILITIES =====
+        function updateHeader() {
+            document.getElementById('coinsDisplay').textContent = appState.coins;
+            document.getElementById('xpDisplay').textContent = appState.xp;
+            document.getElementById('rankDisplay').textContent = appState.rank;
+        }
+
+        function updateRank() {
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (appState.xp >= ranks[i].minXP) {
+                    appState.rank = ranks[i].name;
+                    break;
+                }
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+            if (modalId === 'hoursModal') {
+                generateHoursForm();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 5000);
+        }
+
+        function clearForm(ids) {
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+        }
+
+        // Click outside modal to close
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        // Initialize
+        init();
+
+        // ===== PWA SERVICE WORKER REGISTRATION =====
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // محاولة تسجيل Service Worker الخارجي
+                navigator.serviceWorker.register('service-worker.js')
+                    .then((registration) => {
+                        console.log('✅ Service Worker registered successfully:', registration);
+                        
+                        // التحقق من التحديثات
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('🔔 تحديث جديد متاح!');
+                                    showNotification('🔔 تحديث جديد - أعد تحميل الصفحة');
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => {
+                        console.log('⚠️ Service Worker registration failed:', err);
+                        // تسجيل بديل مدمج إذا فشل الخارجي
+                        registerFallbackServiceWorker();
+                    });
+            });
+        }
+
+        // Service Worker بديل مدمج
+        function registerFallbackServiceWorker() {
+            const swCode = `
+                const cacheName = 'matrix-cache-v1';
+                self.addEventListener('install', () => self.skipWaiting());
+                self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(
+                        fetch(e.request)
+                            .then(r => r)
+                            .catch(() => caches.match(e.request).then(r => r || new Response('Offline')))
+                    );
+                });
+            `;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl)
+                .then(() => console.log('✅ Fallback Service Worker registered'))
+                .catch(err => console.log('Service Worker error:', err));
+        }
+
+        // ===== INSTALL PROMPT =====
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('💾 PWA install prompt available');
+            
+            // إظهار زر التثبيت
+            const installBtn = document.getElementById('installBtn');
+            if (installBtn) {
+                installBtn.style.display = 'flex';
+            }
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('✅ PWA تم تثبيته');
+                        showNotification('✅ شكراً! تم تثبيت Matrix على جهازك');
+                        document.getElementById('installBtn').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA تم تثبيته بنجاح!');
+            showNotification('✅ تم تثبيت Matrix بنجاح! 🎉');
+            deferredPrompt = null;
+            const installBtn = document.getElementById('installBtn');
+            if (installBtn) {
+                installBtn.style.display = 'none';
+            }
+        });
+
+    </script>
+
+</body>
+</html>

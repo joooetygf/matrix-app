@@ -1,0 +1,116 @@
+{
+  "name": "Matrix - نظام الجدولة الذكي",
+  "short_name": "Matrix",
+  "description": "نظام جدولة ذكي متكامل من تطوير Eng. Mandor - مصفوفة الإنجاز",
+  "start_url": "./matrix_eng_mandor.html",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "background_color": "#0a0e27",
+  "theme_color": "#00FF41",
+  "categories": ["productivity", "education"],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%230a0e27' width='540' height='720'/><text x='270' y='360' font-size='200' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text><text x='270' y='420' font-size='40' font-weight='700' font-family='Orbitron' fill='%2300D9FF' text-anchor='middle'>MATRIX</text></svg>",
+      "sizes": "540x720",
+      "form_factor": "narrow",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'><rect fill='%230a0e27' width='1280' height='720'/><text x='640' y='360' font-size='300' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text><text x='640' y='450' font-size='60' font-weight='700' font-family='Orbitron' fill='%2300D9FF' text-anchor='middle'>MATRIX</text></svg>",
+      "sizes": "1280x720",
+      "form_factor": "wide",
+      "type": "image/svg+xml"
+    }
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%230a0e27' width='192' height='192'/><text x='96' y='140' font-size='140' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%230a0e27' width='192' height='192'/><text x='96' y='140' font-size='140' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%230a0e27' width='512' height='512'/><text x='256' y='380' font-size='380' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%230a0e27' width='512' height='512'/><text x='256' y='380' font-size='380' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>⬢</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "لوحة التحكم",
+      "short_name": "التحكم",
+      "description": "اذهب مباشرة إلى لوحة التحكم",
+      "url": "./matrix_eng_mandor.html?tab=dashboard",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect fill='%230a0e27' width='96' height='96'/><text x='48' y='70' font-size='70' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>📊</text></svg>",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "إدارة المواد",
+      "short_name": "المواد",
+      "description": "إدارة المواد الدراسية",
+      "url": "./matrix_eng_mandor.html?tab=subjects",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect fill='%230a0e27' width='96' height='96'/><text x='48' y='70' font-size='70' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>📚</text></svg>",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "الجدول الذكي",
+      "short_name": "الجدول",
+      "description": "عرض الجدول الأسبوعي الذكي",
+      "url": "./matrix_eng_mandor.html?tab=schedule",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect fill='%230a0e27' width='96' height='96'/><text x='48' y='70' font-size='70' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>📅</text></svg>",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "المتصدرون",
+      "short_name": "ترتيب",
+      "description": "عرض لوحة المتصدرين والترتيب",
+      "url": "./matrix_eng_mandor.html?tab=leaderboard",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect fill='%230a0e27' width='96' height='96'/><text x='48' y='70' font-size='70' font-weight='900' font-family='Orbitron' fill='%2300FF41' text-anchor='middle'>🏆</text></svg>",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./matrix_eng_mandor.html?action=share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
